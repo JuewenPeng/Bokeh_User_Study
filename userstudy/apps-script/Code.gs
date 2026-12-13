@@ -24,11 +24,11 @@ function doPost(event) {
     const rows = trials.map(({scene, a, b, choice}, index) => {
       const baseline = a === "ours_k12" ? b : a;
       if (!SCENES.includes(scene) || !BASELINES.includes(baseline) ||
-          (a !== "ours_k12" && b !== "ours_k12") || !["A", "B"].includes(choice)) {
+          (a !== "ours_k12" && b !== "ours_k12") || !["A", "B", "tie"].includes(choice)) {
         throw new Error("Invalid trial");
       }
       counts[baseline]++;
-      return [id, now, language, index + 1, scene, a, b, choice, choice === "A" ? a : b, baseline];
+      return [id, now, language, index + 1, scene, a, b, choice, choice === "tie" ? "tie" : choice === "A" ? a : b, baseline];
     });
     if (BASELINES.some(method => counts[method] !== SCENES.length / BASELINES.length)) {
       return jsonResponse({ok: false});

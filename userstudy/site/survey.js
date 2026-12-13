@@ -2,8 +2,8 @@
 
 const copy = {
   zh: {
-    title: "图像焦点转换评测", description: "原图上的标记是目标焦点。请综合比较两张结果的画面质量和焦点控制准确性，选出更好的一张。请忽略两张图散景模糊程度的轻微差异。",
-    question: "你更喜欢哪个结果？", chooseA: "选择 A", chooseB: "选择 B",
+    title: "图像焦点转换评测", description: "原图上的标记是目标焦点。请综合比较两张结果的<strong>画面质量</strong>、<strong>焦点控制准确性</strong>和<strong>与原图的颜色一致性</strong>，选出更好的一张；如果两张表现接近，可选「差不多」。请忽略两张图散景模糊程度的轻微差异。",
+    question: "你更喜欢哪个结果？", chooseA: "选择 A", chooseB: "选择 B", chooseTie: "差不多",
     previous: "上一张", next: "下一张", submit: "提交", reference: "原图 · 目标焦点",
     imageA: "结果 A", imageB: "结果 B", sending: "正在提交…", done: "已提交，感谢参与！",
     error: "未能确认提交。答案仍在本机，可以重试。", setup: "问卷尚未连接到收集表。",
@@ -11,8 +11,8 @@ const copy = {
     progress: (i, n, answered) => `第 ${i} / ${n} 张 · 已答 ${answered}`,
   },
   en: {
-    title: "Image Refocusing Study", description: "The marker on the original image shows the intended focus point. Compare the two results for overall image quality and focus accuracy. Choose the better result, ignoring slight differences in bokeh strength.",
-    question: "Which result do you prefer?", chooseA: "Choose A", chooseB: "Choose B",
+    title: "Image Refocusing Study", description: "The marker on the original image shows the intended focus point. Compare the two results for <strong>overall image quality</strong>, <strong>focus accuracy</strong>, and <strong>color consistency with the original image</strong>. Choose the better result or select “About the same” if they are comparable. Ignore slight differences in bokeh strength.",
+    question: "Which result do you prefer?", chooseA: "Choose A", chooseB: "Choose B", chooseTie: "About the same",
     previous: "Previous", next: "Next", submit: "Submit", reference: "Original · Target focus",
     imageA: "Result A", imageB: "Result B", sending: "Submitting…", done: "Response recorded. Thank you!",
     error: "Submission could not be confirmed. Your answers are saved on this device. Please retry.",
@@ -72,7 +72,8 @@ function render() {
   document.title = t.title;
   el("language").textContent = state.language === "zh" ? "English" : "中文";
   el("language").lang = state.language === "zh" ? "en" : "zh-CN";
-  for (const id of ["title", "description", "question", "chooseA", "chooseB", "previous", "next", "submit", "referenceLabel"]) {
+  el("description").innerHTML = t.description;
+  for (const id of ["title", "question", "chooseA", "chooseB", "chooseTie", "previous", "next", "submit", "referenceLabel"]) {
     el(id).textContent = id === "referenceLabel" ? t.reference : t[id];
   }
   [pictures[0].alt, pictures[1].alt, pictures[2].alt] = [t.reference, t.imageA, t.imageB];
