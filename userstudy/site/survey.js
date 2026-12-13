@@ -44,7 +44,7 @@ function newSession() {
   const assignments = shuffle(stimuli.map((_, i) => baselines[i % baselines.length]));
   return {
     id: crypto.randomUUID(), language: "zh", index: 0, submitted: false,
-    trials: stimuli.map(({id}, i) => {
+    trials: shuffle(stimuli).map(({id}, i) => {
       const pair = shuffle(["ours_k12", assignments[i]]);
       return {scene: id, a: pair[0], b: pair[1], choice: null};
     }),
