@@ -157,7 +157,7 @@ window.STIMULI = [
     "ours_k12": "images/ff680dede8b3c68e0f21e561.jpg",
     "AnyBokeh": "images/c34fbff2903b59e233555506.jpg",
     "FlashReFocus": "images/bb5e211b9e6dc8143ee5d08c.jpg",
-    "Genfocus": "images/10363a02f454f2fff3962b67.jpg"
+    "Genfocus": "images/36dbda090aa0cecd05ff3666.jpg"
   },
   {
     "id": 190,
@@ -165,7 +165,7 @@ window.STIMULI = [
     "ours_k12": "images/115585aae3fe664f54533b66.jpg",
     "AnyBokeh": "images/c39ad589b5a055de838c0289.jpg",
     "FlashReFocus": "images/1c33789b9896e6f0030c1caf.jpg",
-    "Genfocus": "images/e811a9aa36b43c06812d921d.jpg"
+    "Genfocus": "images/549ad5daa0754dea5b54ff72.jpg"
   },
   {
     "id": 191,
@@ -173,7 +173,7 @@ window.STIMULI = [
     "ours_k12": "images/f0c6db5d4231c4452c71e358.jpg",
     "AnyBokeh": "images/69adc6f2c7e50bed8c725928.jpg",
     "FlashReFocus": "images/41c49a554c67fd1562723a78.jpg",
-    "Genfocus": "images/99c5d5179a7c6aa9f702bc29.jpg"
+    "Genfocus": "images/155ccb2d59d56f376c121d70.jpg"
   },
   {
     "id": 195,
@@ -181,7 +181,7 @@ window.STIMULI = [
     "ours_k12": "images/9f66b18575b73cb533c1c31a.jpg",
     "AnyBokeh": "images/3e23024e52af9d8e55cd09ab.jpg",
     "FlashReFocus": "images/4dca55cab89d7e733fce8ed1.jpg",
-    "Genfocus": "images/111ff95cb69db7bb13e3bb2e.jpg"
+    "Genfocus": "images/21680eda1a4c58c8217409ee.jpg"
   },
   {
     "id": 199,
@@ -189,6 +189,6 @@ window.STIMULI = [
     "ours_k12": "images/e68e667970c25116a67429a5.jpg",
     "AnyBokeh": "images/3f4f31f8c132104d02f07341.jpg",
     "FlashReFocus": "images/f648571e407953b91ddb13b9.jpg",
-    "Genfocus": "images/ee98f1dd646d83cf0584a274.jpg"
+    "Genfocus": "images/36f698f0fe58b4e4c028c81d.jpg"
   }
 ];
