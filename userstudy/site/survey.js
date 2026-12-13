@@ -4,7 +4,7 @@ const copy = {
   zh: {
     title: "图像焦点转换评测", description: "原图上的标记是目标焦点。请综合比较两张结果的<strong>画面质量</strong>、<strong>焦点控制准确性</strong>和<strong>与原图的颜色一致性</strong>，选出更好的一张；如果两张表现接近，可选「差不多」。请忽略两张图散景模糊程度的轻微差异。",
     question: "你更喜欢哪个结果？", minimum: "答完至少 6 题后可提交。", chooseA: "选择 A", chooseB: "选择 B", chooseTie: "差不多",
-    previous: "上一张", next: "下一张", submit: "提交", reference: "原图 · 目标焦点",
+    previous: "上一张", next: "下一张", submit: "提交", restart: "再填一份", reference: "原图 · 目标焦点",
     imageA: "结果 A", imageB: "结果 B", sending: "正在提交…", done: "已提交，感谢参与！",
     error: "未能确认提交。答案仍在本机，可以重试。", setup: "问卷尚未连接到收集表。",
     loading: "正在加载图片…", imageError: "图片加载失败，请刷新页面重试。",
@@ -13,7 +13,7 @@ const copy = {
   en: {
     title: "Image Refocusing Study", description: "The marker on the original image shows the intended focus point. Compare the two results for <strong>overall image quality</strong>, <strong>focus accuracy</strong>, and <strong>color consistency with the original image</strong>. Choose the better result or select “About the same” if they are comparable. Ignore slight differences in bokeh strength.",
     question: "Which result do you prefer?", minimum: "Answer at least 6 questions to submit.", chooseA: "Choose A", chooseB: "Choose B", chooseTie: "About the same",
-    previous: "Previous", next: "Next", submit: "Submit", reference: "Original · Target focus",
+    previous: "Previous", next: "Next", submit: "Submit", restart: "Start another response", reference: "Original · Target focus",
     imageA: "Result A", imageB: "Result B", sending: "Submitting…", done: "Response recorded. Thank you!",
     error: "Submission could not be confirmed. Your answers are saved on this device. Please retry.",
     setup: "The response sheet has not been connected.",
@@ -56,7 +56,7 @@ function loadSession() {
   catch { return newSession(); }
 }
 
-const state = loadSession();
+let state = loadSession();
 function save() {
   try { localStorage.setItem(key, JSON.stringify(state)); }
   catch { /* The in-memory session still works when storage is unavailable. */ }
@@ -74,7 +74,7 @@ function render() {
   el("language").textContent = state.language === "zh" ? "English" : "中文";
   el("language").lang = state.language === "zh" ? "en" : "zh-CN";
   el("description").innerHTML = t.description;
-  for (const id of ["title", "question", "chooseA", "chooseB", "chooseTie", "previous", "next", "submit", "referenceLabel"]) {
+  for (const id of ["title", "question", "chooseA", "chooseB", "chooseTie", "previous", "next", "submit", "restart", "referenceLabel"]) {
     el(id).textContent = id === "referenceLabel" ? t.reference : t[id];
   }
   [pictures[0].alt, pictures[1].alt, pictures[2].alt] = [t.reference, t.imageA, t.imageB];
@@ -88,6 +88,8 @@ function render() {
   }
   el("previous").disabled = state.index === 0 || busy || state.submitted;
   el("next").disabled = !canChoose || !current.choice || state.index === total - 1;
+  el("restart").hidden = !state.submitted;
+  el("submit").hidden = state.submitted;
   el("submit").disabled = busy || state.submitted || answered < minimumAnswers;
   el("status").textContent = t[state.submitted ? "done" : message || imageStatus || (answered < minimumAnswers ? "minimum" : "")] || "";
 }
@@ -125,6 +127,15 @@ for (const radio of radios) radio.onchange = () => {
 };
 el("previous").onclick = () => { state.index--; save(); showTrial(); };
 el("next").onclick = () => { state.index++; save(); showTrial(); };
+
+el("restart").onclick = () => {
+  if (!state.submitted) return;
+  const language = state.language;
+  state = newSession();
+  state.language = language;
+  save();
+  showTrial();
+};
 
 el("submit").onclick = async () => {
   const trials = state.trials.filter(trial => trial.choice);
