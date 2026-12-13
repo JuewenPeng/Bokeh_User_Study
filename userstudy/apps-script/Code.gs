@@ -16,7 +16,8 @@ function doPost(event) {
     const {id, language, trials} = JSON.parse(body);
     if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id) ||
         !["zh", "en"].includes(language) || !Array.isArray(trials) ||
-        trials.length !== SCENES.length || new Set(trials.map(t => t.scene)).size !== SCENES.length) {
+        trials.length < 6 || trials.length > SCENES.length ||
+        new Set(trials.map(t => t.scene)).size !== trials.length) {
       return jsonResponse({ok: false});
     }
     const counts = Object.fromEntries(BASELINES.map(method => [method, 0]));
@@ -30,7 +31,7 @@ function doPost(event) {
       counts[baseline]++;
       return [id, now, language, index + 1, scene, a, b, choice, choice === "tie" ? "tie" : choice === "A" ? a : b, baseline];
     });
-    if (BASELINES.some(method => counts[method] !== SCENES.length / BASELINES.length)) {
+    if (BASELINES.some(method => counts[method] > SCENES.length / BASELINES.length)) {
       return jsonResponse({ok: false});
     }
 

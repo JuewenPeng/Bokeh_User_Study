@@ -3,7 +3,7 @@
 const copy = {
   zh: {
     title: "图像焦点转换评测", description: "原图上的标记是目标焦点。请综合比较两张结果的<strong>画面质量</strong>、<strong>焦点控制准确性</strong>和<strong>与原图的颜色一致性</strong>，选出更好的一张；如果两张表现接近，可选「差不多」。请忽略两张图散景模糊程度的轻微差异。",
-    question: "你更喜欢哪个结果？", chooseA: "选择 A", chooseB: "选择 B", chooseTie: "差不多",
+    question: "你更喜欢哪个结果？", minimum: "答完至少 6 题后可提交。", chooseA: "选择 A", chooseB: "选择 B", chooseTie: "差不多",
     previous: "上一张", next: "下一张", submit: "提交", reference: "原图 · 目标焦点",
     imageA: "结果 A", imageB: "结果 B", sending: "正在提交…", done: "已提交，感谢参与！",
     error: "未能确认提交。答案仍在本机，可以重试。", setup: "问卷尚未连接到收集表。",
@@ -12,7 +12,7 @@ const copy = {
   },
   en: {
     title: "Image Refocusing Study", description: "The marker on the original image shows the intended focus point. Compare the two results for <strong>overall image quality</strong>, <strong>focus accuracy</strong>, and <strong>color consistency with the original image</strong>. Choose the better result or select “About the same” if they are comparable. Ignore slight differences in bokeh strength.",
-    question: "Which result do you prefer?", chooseA: "Choose A", chooseB: "Choose B", chooseTie: "About the same",
+    question: "Which result do you prefer?", minimum: "Answer at least 6 questions to submit.", chooseA: "Choose A", chooseB: "Choose B", chooseTie: "About the same",
     previous: "Previous", next: "Next", submit: "Submit", reference: "Original · Target focus",
     imageA: "Result A", imageB: "Result B", sending: "Submitting…", done: "Response recorded. Thank you!",
     error: "Submission could not be confirmed. Your answers are saved on this device. Please retry.",
@@ -24,6 +24,7 @@ const copy = {
 
 const stimuli = window.STIMULI;
 const baselines = ["AnyBokeh", "FlashReFocus", "Genfocus"];
+const minimumAnswers = 6;
 const key = "ebb-refocus-study-v1";
 const el = id => document.getElementById(id);
 const radios = [...document.querySelectorAll('input[name="choice"]')];
@@ -87,8 +88,8 @@ function render() {
   }
   el("previous").disabled = state.index === 0 || busy || state.submitted;
   el("next").disabled = !canChoose || !current.choice || state.index === total - 1;
-  el("submit").disabled = busy || state.submitted || answered !== total;
-  el("status").textContent = t[state.submitted ? "done" : message || imageStatus] || "";
+  el("submit").disabled = busy || state.submitted || answered < minimumAnswers;
+  el("status").textContent = t[state.submitted ? "done" : message || imageStatus || (answered < minimumAnswers ? "minimum" : "")] || "";
 }
 
 async function showTrial() {
@@ -126,7 +127,8 @@ el("previous").onclick = () => { state.index--; save(); showTrial(); };
 el("next").onclick = () => { state.index++; save(); showTrial(); };
 
 el("submit").onclick = async () => {
-  if (busy || state.submitted || state.trials.some(trial => !trial.choice)) return;
+  const trials = state.trials.filter(trial => trial.choice);
+  if (busy || state.submitted || trials.length < minimumAnswers) return;
   if (!window.SURVEY_ENDPOINT) { message = "setup"; render(); return; }
   busy = true;
   message = "sending";
@@ -135,7 +137,7 @@ el("submit").onclick = async () => {
     const response = await fetch(window.SURVEY_ENDPOINT, {
       method: "POST", credentials: "omit",
       headers: {"Content-Type": "text/plain;charset=UTF-8"},
-      body: JSON.stringify({id: state.id, language: state.language, trials: state.trials}),
+      body: JSON.stringify({id: state.id, language: state.language, trials}),
       signal: AbortSignal.timeout(25000),
     });
     if (!response.ok || !(await response.json()).ok) throw new Error("Unconfirmed");
